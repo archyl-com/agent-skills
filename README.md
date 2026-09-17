@@ -17,6 +17,7 @@ AI agents write better code when they understand the architecture. Archyl gives 
 | **[archyl-developer](./plugins/archyl-developer/skills/archyl-developer)** | Comprehensive skill for modeling, documenting, and governing software architecture with the C4 model. 200+ MCP tools. |
 | **[archyl-preflight](./plugins/archyl-developer/skills/archyl-preflight)** | Pre-flight validation. Run **before** implementing a feature to verify your approach conforms to the architecture. |
 | **[archyl-postship](./plugins/archyl-developer/skills/archyl-postship)** | Post-ship documentation. Run **after** shipping to auto-update the C4 model, create ADRs, and file Change Requests. |
+| **[archyl-harness](./plugins/archyl-developer/skills/archyl-harness)** | Work sessions for coding under architecture governance: declare the work, get focused context and advisory leases, pass the preflight gate, and finish with an outcome that can open an Architecture Change Request |
 | **[archyl-changelog](./plugins/archyl-developer/skills/archyl-changelog)** | Architecture changelog. Generate a readable timeline of architecture changes, ADRs, releases, and drift evolution. |
 | **[archyl-review](./plugins/archyl-developer/skills/archyl-review)** | Architecture review bot. Analyzes code changes against the C4 model and conformance rules to provide structured PR feedback. |
 | **[archyl-dora](./plugins/archyl-developer/skills/archyl-dora)** | DORA correlation engine. Analyzes how architecture changes impact deployment frequency, lead time, change failure rate, and MTTR. |
@@ -33,20 +34,13 @@ AI agents write better code when they understand the architecture. Archyl gives 
 /plugin marketplace add archyl-com/agent-skills
 ```
 
-**Step 2: Install skills**
+**Step 2: Install the plugin**
 
 ```bash
 /plugin install archyl-developer@archyl-marketplace
-/plugin install archyl-preflight@archyl-marketplace
-/plugin install archyl-postship@archyl-marketplace
-/plugin install archyl-changelog@archyl-marketplace
-/plugin install archyl-review@archyl-marketplace
-/plugin install archyl-dora@archyl-marketplace
-/plugin install archyl-autofix@archyl-marketplace
-/plugin install archyl-roi@archyl-marketplace
-/plugin install archyl-predict@archyl-marketplace
-/plugin install archyl-orchestrate@archyl-marketplace
 ```
+
+The `archyl-developer` plugin installs all 11 skills and the Guard hook.
 
 Restart Claude Code after installation.
 
