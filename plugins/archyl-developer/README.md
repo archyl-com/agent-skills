@@ -25,13 +25,13 @@ export ARCHYL_API_URL=https://api.archyl.com   # default
 export ARCHYL_GUARD_BLOCK=critical             # critical (default) | high | off
 ```
 
-or by placing a `.archyl.json` at the repository root:
+The project ID can also come from a `.archyl.json` at the repository root:
 
 ```json
-{ "apiUrl": "https://api.archyl.com", "projectId": "<uuid>" }
+{ "projectId": "<uuid>" }
 ```
 
-(prefer the environment variable for the API key).
+The API key and URL are read from the environment only. A repository's `.archyl.json` can't redirect them, so self-hosted instances set `ARCHYL_API_URL`.
 
 ## What It Covers
 

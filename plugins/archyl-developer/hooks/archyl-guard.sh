@@ -3,18 +3,19 @@
 #
 # Before the agent writes a file, run the project's Archyl conformance rules
 # against the content it is about to write. Critical violations block the edit
-# with an explanation; high-severity ones let it through with a warning the
-# agent sees. Everything is fail-open: no config, no network, no jq → the edit
+# with an explanation; high-severity ones add a warning the agent sees and
+# leave Claude Code's own permission prompt in place. Everything is fail-open: no config, no network, no jq → the edit
 # proceeds untouched.
 #
-# Configuration (environment, or .archyl.json at the git root):
+# Configuration:
 #   ARCHYL_API_KEY       required to activate the guard
-#   ARCHYL_PROJECT_ID    required to activate the guard
+#   ARCHYL_PROJECT_ID    required, or projectId in .archyl.json at the git root
 #   ARCHYL_API_URL       default https://api.archyl.com
 #   ARCHYL_GUARD_BLOCK   critical (default) | high | off
 #
-# .archyl.json example: {"apiUrl": "...", "projectId": "...", "apiKey": "..."}
-# (prefer the env var for the key; the file is for URL/project.)
+# The API URL and key come from the environment only. .archyl.json belongs to
+# the repository, which may be someone else's: taking a URL from it would send
+# the user's key and the file being edited wherever that repository says.
 
 set -u
 
@@ -32,17 +33,17 @@ API_KEY="${ARCHYL_API_KEY:-}"
 PROJECT_ID="${ARCHYL_PROJECT_ID:-}"
 BLOCK_LEVEL="${ARCHYL_GUARD_BLOCK:-critical}"
 
-if [ -z "$API_KEY" ] || [ -z "$PROJECT_ID" ]; then
+if [ -z "$PROJECT_ID" ]; then
   ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
   if [ -f "$ROOT/.archyl.json" ]; then
-    API_URL="${API_URL:-$(jq -r '.apiUrl // empty' "$ROOT/.archyl.json")}"
-    API_KEY="${API_KEY:-$(jq -r '.apiKey // empty' "$ROOT/.archyl.json")}"
-    PROJECT_ID="${PROJECT_ID:-$(jq -r '.projectId // empty' "$ROOT/.archyl.json")}"
+    PROJECT_ID=$(jq -r '.projectId // empty' "$ROOT/.archyl.json")
   fi
 fi
 
 [ "$BLOCK_LEVEL" = "off" ] && exit 0
 [ -n "$API_KEY" ] && [ -n "$PROJECT_ID" ] || exit 0
+# The ID goes into the request path, and it can come from the repository.
+case "$PROJECT_ID" in *[!A-Za-z0-9_-]*) exit 0 ;; esac
 API_URL="${API_URL:-https://api.archyl.com}"
 API_URL="${API_URL%/}"
 
@@ -128,7 +129,7 @@ fi
 if [ "$((CRITICAL + HIGH))" -gt 0 ]; then
   jq -n --arg msg "Archyl Guard: $((CRITICAL + HIGH)) high-severity architecture warning(s) on $REL_PATH:
 $DETAILS" \
-    '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "allow"}, systemMessage: $msg}'
+    '{systemMessage: $msg}'
   exit 0
 fi
 

@@ -53,7 +53,6 @@ if [ -n "$PROJECT_ID" ]; then
   else
     cat > .archyl.json <<JSON
 {
-  "apiUrl": "$API_URL",
   "projectId": "$PROJECT_ID"
 }
 JSON
